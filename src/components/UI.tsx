@@ -27,7 +27,7 @@ const NAV_ITEMS = [
   { label: 'Visual Journal', to: '/visual-journal' },
 ];
 
-export function Navigation({ currentPath, navigate }: { currentPath: string; navigate: (to: string) => void }) {
+export function Navigation({ currentPath, navigate, onOpenMenu }: { currentPath: string; navigate: (to: string) => void; onOpenMenu: () => void }) {
   const [open, setOpen] = useState(false);
   const isActive = (to: string) => (to === '/' ? currentPath === '/' : currentPath.startsWith(to) || (to === '/artworks' && currentPath.startsWith('/portfolio')));
 
@@ -44,7 +44,7 @@ export function Navigation({ currentPath, navigate }: { currentPath: string; nav
           <a href="/" className="brand" onClick={go('/')}>
             <img className="brand-mark" src={`${BASE}photos/e-portfolio-icon.png`} alt="E-portfolio logo" />
             <span className="brand-name">E-portfolio</span>
-            <span className="brand-spark" aria-hidden="true">✳</span>
+            <span className="brand-spark" aria-hidden="true">✦</span>
           </a>
           <nav className={`main-nav ${open ? 'is-open' : ''}`} aria-label="Main navigation">
             {NAV_ITEMS.map((item) => (
@@ -56,6 +56,9 @@ export function Navigation({ currentPath, navigate }: { currentPath: string; nav
           <span className="nav-tools">
             <button type="button" className="menu-toggle" aria-expanded={open} onClick={() => setOpen(!open)}>
               PAGES {open ? '✕' : '☰'}
+            </button>
+            <button type="button" className="carousel-toggle" onClick={onOpenMenu}>
+              <span aria-hidden="true">🎪</span> CARNIVAL MENU
             </button>
           </span>
         </div>

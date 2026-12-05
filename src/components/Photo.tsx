@@ -55,9 +55,9 @@ const whiteKeyCache = new Map<string, string | null>();
  * erased automatically; GIFs are always stored byte-for-byte so animation and
  * real transparency survive (passing them through canvas would flatten both).
  */
-export function Photo({ name, icon = 'camera', label, className = '', eager = false, editable = false, whiteKey = false }: { name: string; icon?: IconName; label: string; className?: string; eager?: boolean; editable?: boolean; whiteKey?: boolean }) {
+export function Photo({ name, icon = 'camera', label, className = '', eager = false, editable = false, whiteKey = false, fallback }: { name: string; icon?: IconName; label: string; className?: string; eager?: boolean; editable?: boolean; whiteKey?: boolean; fallback?: string }) {
   const [custom, setCustom] = useState<string | null | undefined>(undefined); // undefined = still checking
-  const [attempt, setAttempt] = useState(0); // 0 = jpg, 1 = png, 2 = placeholder
+  const [attempt, setAttempt] = useState(0); // 0 = jpg (or the fallback), 1 = png, 2 = placeholder
   const [busy, setBusy] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -69,7 +69,13 @@ export function Photo({ name, icon = 'camera', label, className = '', eager = fa
     return () => { alive = false; unsubscribe(); };
   }, [name]);
 
-  const staticSrc = attempt === 0 ? `${import.meta.env.BASE_URL}photos/${name}.jpg` : attempt === 1 ? `${import.meta.env.BASE_URL}photos/${name}.png` : null;
+  const staticSrc = fallback
+    ? (attempt === 0 ? fallback : null)
+    : attempt === 0
+      ? `${import.meta.env.BASE_URL}photos/${name}.jpg`
+      : attempt === 1
+        ? `${import.meta.env.BASE_URL}photos/${name}.png`
+        : null;
   const src = custom ?? staticSrc;
   const isGif = !!src && (src.startsWith('data:image/gif') || /\.gif(\?|#|$)/i.test(src));
 

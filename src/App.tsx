@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useCourses } from './state/edits';
-import { Footer, Navigation, TornFilter } from './components/UI';
+import { Footer, Navigation } from './components/UI';
+import { CarnivalScene } from './components/CarnivalScene';
+import { CarnivalMenu } from './components/CarnivalCarousel';
 import { ScatteredEyes } from './components/ScatteredEyes';
 import { ScatteredNotes } from './components/ScatteredNotes';
 import { HomePage } from './pages/HomePage';
@@ -41,6 +43,7 @@ function NotFoundPage({ navigate }: { navigate: (to: string) => void }) {
 
 export default function App() {
   const [path, setPath] = useState(() => normalizePath(window.location.pathname));
+  const [menuOpen, setMenuOpen] = useState(false);
   const courses = useCourses();
 
   const navigate = useCallback((to: string) => {
@@ -64,6 +67,8 @@ export default function App() {
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
+  useEffect(() => { setMenuOpen(false); }, [path]);
+
   const renderPage = () => {
     if (path === '/') return <HomePage navigate={navigate} />;
     if (path === '/profile') return <ProfilePage />;
@@ -80,11 +85,20 @@ export default function App() {
   };
 
   return (
-    <div className="paper-sheet">
-      <TornFilter />
-      <Navigation currentPath={path} navigate={navigate} />
-      <main id="main-content" className="page-transition" key={path}>{renderPage()}</main>
-      <Footer />
+    <div className="carnival-site">
+      <CarnivalScene />
+      <div className="paper-sheet">
+        <Navigation currentPath={path} navigate={navigate} onOpenMenu={() => setMenuOpen(true)} />
+        <main id="main-content" className="page-transition" key={path}>{renderPage()}</main>
+        <Footer />
+      </div>
+      {menuOpen && (
+        <CarnivalMenu
+          currentPath={path}
+          navigate={navigate}
+          onClose={() => setMenuOpen(false)}
+        />
+      )}
     </div>
   );
 }

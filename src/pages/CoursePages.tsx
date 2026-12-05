@@ -1,7 +1,8 @@
-// COURSE JOURNAL LIST — a stack of course books. Hovering pulls a book
-// forward and flips up the yellow title tab; clicking opens the journal.
+// COURSE JOURNAL LIST — the 3D carnival carousel of course journals.
+// Drag, scroll or use the arrows to spin; clicking a journal opens it.
 
 import { useState } from 'react';
+import { CarnivalCarousel, type CarouselItem } from '../components/CarnivalCarousel';
 import { Photo } from '../components/Photo';
 import { EntryPhotoCarousel } from '../components/EntryPhotoCarousel';
 import { ScatteredEyes } from '../components/ScatteredEyes';
@@ -10,10 +11,23 @@ import { PageHero } from '../components/UI';
 import { addEntry, deleteEntry, saveEntryEdit } from '../state/edits';
 import type { Course, Entry } from '../data/cases';
 
-/** Textbook cover palettes, one per book in the pile. */
-const BOOK_COLORS = ['blue', 'pink', 'yellow', 'lavender', 'green'] as const;
+const COURSE_ICONS: Record<Course['icon'], string> = {
+  book: '📘',
+  bulb: '💡',
+  pencil: '✏️',
+  monitor: '🖥️',
+  eye: '👁️',
+};
 
 export function CoursesPage({ courses, navigate }: { courses: Course[]; navigate: (to: string) => void }) {
+  const items: CarouselItem[] = courses.map((course, index) => ({
+    id: course.slug,
+    label: course.shortTitle,
+    kicker: `course journal · ${String(index + 1).padStart(2, '0')}`,
+    icon: COURSE_ICONS[course.icon],
+    enterLabel: 'open this journal →',
+  }));
+
   return (
     <div className="courses-page">
       <PageHero
@@ -21,48 +35,14 @@ export function CoursesPage({ courses, navigate }: { courses: Course[]; navigate
         title="Course journals"
       />
       <div className="sheet-pad">
-        <nav
-          className="course-board"
-          aria-label="Course journals"
-          style={{ '--books': courses.length } as React.CSSProperties}
-        >
-          {courses.map((course, index) => {
-            const num = String(index + 1).padStart(2, '0');
-            return (
-              <a
-                key={course.slug}
-                href={`/courses/${course.slug}`}
-                className={`course-volume cycle-${index % 4} textbook-${BOOK_COLORS[index % BOOK_COLORS.length]}`}
-                style={{ '--i': index } as React.CSSProperties}
-                onClick={(event) => { event.preventDefault(); navigate(`/courses/${course.slug}`); }}
-                title={`Open ${course.shortTitle}`}
-                aria-label={`Open the ${course.shortTitle} course journal`}
-              >
-                <span className="course-volume-pages" aria-hidden="true" />
-                <span className="course-volume-cover">
-                  <span className="course-volume-kicker">course journal · {num}</span>
-                  <span className="course-volume-art" aria-hidden="true">
-                    <Photo name={`course-${course.slug}`} icon={course.icon} label={`${course.shortTitle} cover`} eager={index < 3} />
-                  </span>
-                  <span className="course-volume-title-tab" aria-hidden="true">
-                    <span>course {num}</span>
-                    <strong>{course.shortTitle}</strong>
-                    <span>click to open this course ↗</span>
-                  </span>
-                  <span className="course-volume-seal" aria-hidden="true">✳</span>
-                  <span className="course-volume-spine" aria-hidden="true">
-                    <span className="course-volume-number">{num}</span>
-                    <strong>{course.shortTitle}</strong>
-                    <span className="course-volume-spine-note">case class journal</span>
-                  </span>
-                </span>
-              </a>
-            );
-          })}
-        </nav>
+        <CarnivalCarousel
+          items={items}
+          ariaLabel="Course journals — use the arrow keys to spin, Enter to open the front journal"
+          hint="drag · scroll · arrow keys — then open a journal"
+          onSelect={(item) => navigate(`/courses/${item.id}`)}
+        />
 
-        {/* eyes on the courses page — hero corner above the books, the empty
-            wall beside the pile, and the open wall under the pile */}
+        {/* eyes on the courses page — the empty wall around the carousel */}
         <ScatteredEyes
           spots={[
             { top: '150px', poke: 'r', rotate: -12, flip: true, drift: 0, eager: true },
@@ -72,7 +52,7 @@ export function CoursesPage({ courses, navigate }: { courses: Course[]; navigate
           ]}
         />
 
-        {/* note piles on the wall beside the book pile */}
+        {/* note piles on the wall beside the carousel */}
         <ScatteredNotes
           spots={[
             { top: '38%', right: '4px', pile: 3, size: 'clamp(90px, 9.5vw, 145px)', rotate: 18, eager: true },
