@@ -1,11 +1,15 @@
 // Editable homepage quotes.
 //
 // The homepage picks one of these at random on every open/refresh. The
-// settings overlay edits this list; changes are stored in localStorage for
-// this browser (the same fallback the artwork titles use when no shared
-// table exists).
+// settings overlay edits this list.
+//
+//   • Supabase configured + the `quotes` table exists → the list is shared
+//     with every visitor through the database.
+//   • Table missing or offline → the same edits are kept in localStorage,
+//     so the editor still works before the one-time SQL is applied.
 
 import { useEffect, useMemo, useState } from 'react';
+import { hasSupabase, supabase } from '../lib/supabase';
 
 export const DEFAULT_QUOTES = [
   'The carnival never closes. It only waits.',
@@ -27,19 +31,24 @@ export const DEFAULT_QUOTES = [
 const STORAGE_KEY = 'case-file:quotes';
 
 let stored: string[] | null = loadLocal();
+let remoteMode = false;
 let version = 0;
 const listeners = new Set<() => void>();
+
+function cleanList(values: unknown): string[] {
+  if (!Array.isArray(values)) return [];
+  return values
+    .filter((value): value is string => typeof value === 'string')
+    .map((value) => value.trim())
+    .filter(Boolean);
+}
 
 function loadLocal(): string[] | null {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as unknown;
-    if (!Array.isArray(parsed)) return null;
-    const clean = parsed
-      .filter((value): value is string => typeof value === 'string')
-      .map((value) => value.trim())
-      .filter(Boolean);
+    const clean = cleanList(parsed);
     return clean.length ? clean : null;
   } catch {
     return null;
@@ -60,6 +69,60 @@ function persistLocal(next: string[] | null) {
   }
 }
 
+async function loadRemoteQuotes(): Promise<void> {
+  const client = supabase;
+  if (!client || !hasSupabase) return;
+  try {
+    const { data, error } = await client
+      .from('quotes')
+      .select('body')
+      .order('sort_order', { ascending: true })
+      .order('id', { ascending: true });
+    if (error) throw error;
+    remoteMode = true;
+    const rows = (data ?? []) as { body: string }[];
+    const next = cleanList(rows.map((row) => row.body));
+    if (next.length) {
+      stored = next;
+      persistLocal(next);
+    }
+    notify();
+  } catch (error) {
+    remoteMode = false;
+    console.warn(
+      '[case-file] quotes remote load:',
+      error instanceof Error ? error.message : error,
+    );
+    notify();
+  }
+}
+
+async function persistRemote(next: string[]): Promise<void> {
+  const client = supabase;
+  if (!client || !hasSupabase) return;
+  try {
+    const { error: clearError } = await client.from('quotes').delete().gte('id', 0);
+    if (clearError) throw clearError;
+    const { error: insertError } = await client
+      .from('quotes')
+      .insert(next.map((body, sortOrder) => ({ body, sort_order: sortOrder })));
+    if (insertError) throw insertError;
+    remoteMode = true;
+    notify();
+  } catch (error) {
+    remoteMode = false;
+    notify();
+    console.warn(
+      '[case-file] quotes remote save:',
+      error instanceof Error ? error.message : error,
+    );
+  }
+}
+
+if (hasSupabase && supabase) {
+  void loadRemoteQuotes();
+}
+
 /** The current quote list (custom if saved, otherwise the defaults). */
 export function getQuotes(): string[] {
   return (stored ?? DEFAULT_QUOTES).slice();
@@ -67,11 +130,12 @@ export function getQuotes(): string[] {
 
 /** Replaces the whole quote list; empty entries are dropped. */
 export function saveQuotes(next: string[]): void {
-  const clean = next.map((quote) => quote.trim()).filter(Boolean);
+  const clean = cleanList(next);
   if (!clean.length) return;
   stored = clean;
   persistLocal(clean);
   notify();
+  void persistRemote(clean);
 }
 
 /** Removes the saved list so the built-in defaults come back. */
@@ -79,6 +143,7 @@ export function resetQuotes(): void {
   stored = null;
   persistLocal(null);
   notify();
+  void persistRemote(DEFAULT_QUOTES);
 }
 
 export function subscribeQuotes(listener: () => void): () => void {
@@ -90,4 +155,11 @@ export function useQuotes(): string[] {
   const [current, setCurrent] = useState(version);
   useEffect(() => subscribeQuotes(() => setCurrent(version)), []);
   return useMemo(() => getQuotes(), [current]);
+}
+
+/** 'site' once the quotes table answers; 'browser' for the local fallback. */
+export function useQuoteStorageMode(): 'site' | 'browser' {
+  const [, setCurrent] = useState(version);
+  useEffect(() => subscribeQuotes(() => setCurrent(version)), []);
+  return remoteMode ? 'site' : 'browser';
 }

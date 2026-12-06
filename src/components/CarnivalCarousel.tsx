@@ -5,7 +5,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { DEFAULT_QUOTES, resetQuotes, saveQuotes, useQuotes } from '../state/quotes';
+import { DEFAULT_QUOTES, resetQuotes, saveQuotes, useQuotes, useQuoteStorageMode } from '../state/quotes';
 
 export type Pavilion = {
   to: string;
@@ -346,6 +346,7 @@ export function CarnivalMenu({ currentPath, navigate, onClose }: { currentPath: 
   const [tab, setTab] = useState<'quotes' | 'nav'>('quotes');
   const quotes = useQuotes();
   const [draft, setDraft] = useState<string[]>(quotes);
+  const storageMode = useQuoteStorageMode();
   const [note, setNote] = useState('');
   const items: CarouselItem[] = PAVILIONS.map((pavilion) => ({
     id: pavilion.to,
@@ -473,7 +474,7 @@ export function CarnivalMenu({ currentPath, navigate, onClose }: { currentPath: 
               </button>
             </div>
             {note && <p className="quotes-note" role="status">{note}</p>}
-            <p className="quotes-storage-hint">these edits are saved in this browser</p>
+            <p className="quotes-storage-hint">{storageMode === 'site' ? 'these edits are saved to the site' : 'these edits are saved in this browser'}</p>
           </div>
         ) : (
           <CarnivalCarousel
