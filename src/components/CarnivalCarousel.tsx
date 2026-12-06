@@ -5,8 +5,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Photo } from './Photo';
-import { SQUARE_SLOTS } from '../data/squareSlots';
+import { DEFAULT_QUOTES, resetQuotes, saveQuotes, useQuotes } from '../state/quotes';
 
 export type Pavilion = {
   to: string;
@@ -340,10 +339,14 @@ export function CarnivalCarousel({ items, onSelect, variant = 'inline', ariaLabe
 }
 
 /** Settings overlay, opened from the gear in the top bar.
-    Edits the homepage-square photos; the Pavilions tab keeps the page carousel. */
+    The Quotes tab edits the homepage lines; Pavilions keeps the page carousel. */
 export function CarnivalMenu({ currentPath, navigate, onClose }: { currentPath: string; navigate: (to: string) => void; onClose: () => void }) {
   const closeRef = useRef<HTMLButtonElement>(null);
-  const [tab, setTab] = useState<'nav' | 'photos'>('photos');
+  const quotesListRef = useRef<HTMLDivElement>(null);
+  const [tab, setTab] = useState<'quotes' | 'nav'>('quotes');
+  const quotes = useQuotes();
+  const [draft, setDraft] = useState<string[]>(quotes);
+  const [note, setNote] = useState('');
   const items: CarouselItem[] = PAVILIONS.map((pavilion) => ({
     id: pavilion.to,
     label: pavilion.label,
@@ -365,21 +368,50 @@ export function CarnivalMenu({ currentPath, navigate, onClose }: { currentPath: 
     };
   }, [onClose]);
 
+  const canSave = draft.some((quote) => quote.trim().length > 0);
+
+  const addQuote = () => {
+    setDraft([...draft, '']);
+    setNote('');
+    requestAnimationFrame(() => {
+      const list = quotesListRef.current;
+      if (!list) return;
+      list.scrollTop = list.scrollHeight;
+      const fields = list.querySelectorAll<HTMLTextAreaElement>('.quote-field');
+      fields[fields.length - 1]?.focus();
+    });
+  };
+
+  const save = () => {
+    const clean = draft.map((quote) => quote.trim()).filter(Boolean);
+    if (!clean.length) return;
+    saveQuotes(clean);
+    setDraft(clean);
+    setNote('quotes saved');
+  };
+
+  const restoreDefaults = () => {
+    if (!window.confirm('Restore the built-in quotes? Your custom edits will be removed.')) return;
+    resetQuotes();
+    setDraft(DEFAULT_QUOTES.slice());
+    setNote('defaults restored');
+  };
+
   return createPortal(
-    <div className="carnival-overlay" role="dialog" aria-modal="true" aria-label="Settings — square photos and carnival navigation">
+    <div className="carnival-overlay" role="dialog" aria-modal="true" aria-label="Settings and navigation">
       <div className="carnival-overlay-inner">
         <button type="button" className="carnival-overlay-close" ref={closeRef} onClick={onClose}>✕ close</button>
-        <h2 className="carnival-overlay-title">{tab === 'photos' ? 'Square photos' : 'The Midway'}</h2>
+        <h2 className="carnival-overlay-title">{tab === 'quotes' ? 'Quotes' : 'The Midway'}</h2>
 
         <div className="carnival-tabs" role="tablist" aria-label="Settings view">
           <button
             type="button"
             role="tab"
-            aria-selected={tab === 'photos'}
-            className={`carnival-tab ${tab === 'photos' ? 'is-on' : ''}`}
-            onClick={() => setTab('photos')}
+            aria-selected={tab === 'quotes'}
+            className={`carnival-tab ${tab === 'quotes' ? 'is-on' : ''}`}
+            onClick={() => setTab('quotes')}
           >
-            ✎ Square photos
+            ✎ Quotes
           </button>
           <button
             type="button"
@@ -392,38 +424,64 @@ export function CarnivalMenu({ currentPath, navigate, onClose }: { currentPath: 
           </button>
         </div>
 
-        {tab === 'nav' ? (
+        {tab === 'quotes' ? (
+          <div className="quotes-editor">
+            <p className="quotes-hint">these lines appear at random under the homepage hint — edit them, add your own, or remove the ones you don’t want.</p>
+            <div className="quotes-list" ref={quotesListRef}>
+              {draft.map((quote, index) => (
+                <div className="quote-row" key={index}>
+                  <span className="quote-index">{String(index + 1).padStart(2, '0')}</span>
+                  <textarea
+                    className="quote-field"
+                    value={quote}
+                    rows={2}
+                    maxLength={220}
+                    placeholder="write a line…"
+                    aria-label={`Quote ${index + 1}`}
+                    onChange={(event) => {
+                      const next = [...draft];
+                      next[index] = event.target.value;
+                      setDraft(next);
+                      setNote('');
+                    }}
+                  />
+                  <button
+                    type="button"
+                    className="quote-remove"
+                    onClick={() => {
+                      if (draft.length <= 1) return;
+                      setDraft(draft.filter((_, row) => row !== index));
+                      setNote('');
+                    }}
+                    disabled={draft.length <= 1}
+                    aria-label="Remove this quote"
+                  >
+                    ✕
+                  </button>
+                </div>
+              ))}
+            </div>
+            <div className="quotes-actions">
+              <button type="button" className="btn btn-solid" onClick={addQuote}>
+                + add quote
+              </button>
+              <button type="button" className="btn btn-solid" onClick={save} disabled={!canSave}>
+                Save quotes ✓
+              </button>
+              <button type="button" className="btn" onClick={restoreDefaults}>
+                restore defaults
+              </button>
+            </div>
+            {note && <p className="quotes-note" role="status">{note}</p>}
+            <p className="quotes-storage-hint">these edits are saved in this browser</p>
+          </div>
+        ) : (
           <CarnivalCarousel
             variant="overlay"
             items={items}
             ariaLabel="Site pavilions — use the arrow keys to spin, Enter to open the front pavilion"
             onSelect={(item) => { onClose(); navigate(item.id); }}
           />
-        ) : (
-          <>
-            <div className="square-editor">
-              {PAVILIONS.map((pavilion, index) => {
-                const slot = SQUARE_SLOTS[index];
-                return (
-                  <div className="square-editor-item" key={pavilion.to}>
-                    <div className="square-editor-frame">
-                      <Photo
-                        name={slot.slot}
-                        fallback={slot.fallback}
-                        icon="camera"
-                        label={`${pavilion.label} square photo`}
-                        className="square-editor-photo"
-                        editable
-                        eager
-                      />
-                    </div>
-                    <span className="square-editor-label">{pavilion.label}</span>
-                  </div>
-                );
-              })}
-            </div>
-            <p className="square-editor-hint">upload, change or remove any square photo here</p>
-          </>
         )}
       </div>
     </div>,

@@ -57,7 +57,7 @@ export function Navigation({ currentPath, navigate, onOpenMenu }: { currentPath:
             <button type="button" className="menu-toggle" aria-expanded={open} onClick={() => setOpen(!open)}>
               PAGES {open ? '✕' : '☰'}
             </button>
-            <button type="button" className="settings-toggle" onClick={onOpenMenu} aria-label="Settings" aria-haspopup="dialog" title="Settings">
+            <button type="button" className="settings-toggle" onClick={onOpenMenu} aria-label="Menu" aria-haspopup="dialog" title="Menu">
               <svg className="settings-icon" viewBox="0 0 24 24" aria-hidden="true">
                 <circle cx="12" cy="12" r="3.4" />
                 <path d="M12 2.6v2.6M12 18.8v2.6M2.6 12h2.6M18.8 12h2.6M5.3 5.3l1.85 1.85M16.85 16.85l1.85 1.85M18.7 5.3l-1.85 1.85M7.15 16.85 5.3 18.7" />

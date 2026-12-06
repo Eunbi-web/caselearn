@@ -1,47 +1,162 @@
 // The homepage menu in two states.
 //
-// idle   — one square faces you while the others fan back. It advances by
-//          itself every few seconds: the front square slides back and the
-//          next one comes forward. Clicking the front square (or dragging
-//          the deck) scatters the tiles outward.
-// slider — the scattered tiles reform as a free-sliding row: drag, swipe,
-//          scroll or use the arrows. Clicking a tile opens its page. The ↻
-//          control brings the idling deck back.
+// idle   — a fanned deck of carnival tickets. It advances by itself every
+//          few seconds: the front ticket slides back and the next comes
+//          forward. Clicking the front ticket (or dragging the deck)
+//          scatters the tickets outward.
+// slider — the tickets reform as one continuous strip. Drag or scroll either
+//          direction and the same five tickets keep cycling; click a ticket
+//          to open its page. The ↻ control brings the idling deck back.
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { PAVILIONS, isCurrentPath } from './CarnivalCarousel';
-import { Photo } from './Photo';
-import { SQUARE_SLOTS } from '../data/squareSlots';
+import { PAVILIONS, isCurrentPath, type Pavilion } from './CarnivalCarousel';
+import { useQuotes } from '../state/quotes';
 
-const QUOTES = [
-  'The carnival never closes. It only waits.',
-  'Every light here was borrowed from someone.',
-  'You came back. They always come back.',
-  'The ferris wheel turns even when no one is riding.',
-  'Don’t follow the music past the tents.',
-  'The last ticket is always printed with your name.',
-  'Something in the mirror tent knows your face.',
-  'The clowns stopped laughing hours ago.',
-  'Keep your eyes open. Both of them.',
-  'Midnight is only the beginning of the show.',
-  'The carousel remembers everyone who steps on.',
-  'Smile. The audience is closer than you think.',
-  'There is no exit sign. There never was.',
-  'The fog came in with the tickets.',
-];
+let sessionQuote: string | null = null;
 
-// chosen once per page load, so it is random on open/refresh but stays put
-// while you browse the site
-const OPENING_QUOTE = QUOTES[Math.floor(Math.random() * QUOTES.length)];
+// random on open/refresh, but stable while the visitor browses the site
+const pickOpeningQuote = (quotes: string[]): string => {
+  if (!quotes.length) return '';
+  if (sessionQuote && quotes.includes(sessionQuote)) return sessionQuote;
+  const next = quotes[Math.floor(Math.random() * quotes.length)];
+  sessionQuote = next;
+  return next;
+};
 
-type Mode = 'idle' | 'slider';
+const LOOP_COPIES = 3;
+const LOOP_TICKETS = Array.from({ length: LOOP_COPIES }, (_, copy) =>
+  PAVILIONS.map((pavilion, index) => ({ pavilion, index, copy })),
+).flat();
 
 const IDLE_DELAY = 3600;
 const SCATTER_MS = 640;
 
+type ArtVariant = 'tent' | 'clown' | 'elephant' | 'seal' | 'lion';
+
+const TICKET_ART: ArtVariant[] = ['tent', 'clown', 'elephant', 'seal', 'lion'];
+
+function CircusArt({ variant }: { variant: ArtVariant }) {
+  const common = {
+    className: 'circus-art',
+    viewBox: '0 0 64 64',
+    'aria-hidden': true,
+    fill: 'none',
+    stroke: 'currentColor',
+    strokeWidth: 1.5,
+    strokeLinecap: 'round' as const,
+    strokeLinejoin: 'round' as const,
+  };
+
+  if (variant === 'clown') {
+    return (
+      <svg {...common}>
+        <path d="M22 18l-4-11 9 5 5-9 5 9 9-5-4 11" />
+        <circle cx="32" cy="31" r="12" />
+        <circle cx="27" cy="29" r="1.3" fill="currentColor" stroke="none" />
+        <circle cx="37" cy="29" r="1.3" fill="currentColor" stroke="none" />
+        <circle cx="32" cy="33" r="3" fill="var(--ticket-red)" stroke="none" />
+        <path d="M25 37c2 4 12 4 14 0" />
+        <path d="M19 45c4-3 22-3 26 0" />
+        <path d="M13 19l4 2M51 19l-4 2" />
+        <circle cx="23" cy="35" r="1.6" fill="var(--ticket-red)" stroke="none" />
+        <circle cx="41" cy="35" r="1.6" fill="var(--ticket-red)" stroke="none" />
+      </svg>
+    );
+  }
+
+  if (variant === 'elephant') {
+    return (
+      <svg {...common}>
+        <circle cx="33" cy="50" r="9" />
+        <path d="M20 47c-4-8 0-16 8-18 6-2 12 1 14 7 1 3 1 7 1 10" />
+        <path d="M43 46c5 1 8-2 7-7-1-4-4-5-7-4" />
+        <path d="M24 29c-5-5-10-2-9 3 1 4 5 5 8 3" />
+        <path d="M26 47v6M39 47v6" />
+        <path d="M18 48c9-4 21-4 30 0" stroke="var(--ticket-red)" />
+        <circle cx="40" cy="33" r="1.2" fill="currentColor" stroke="none" />
+        <path d="M14 38l3 3M50 38l-3 3" />
+        <path d="M49 11l1 3 3 1-3 1-1 3-1-3-3-1 3-1z" fill="var(--ticket-red)" stroke="none" />
+      </svg>
+    );
+  }
+
+  if (variant === 'seal') {
+    return (
+      <svg {...common}>
+        <circle cx="32" cy="13" r="7" />
+        <path d="M32 20v4" />
+        <path d="M24 24c4-3 11-1 14 4 3 5 1 11-4 14-5 3-12 0-14-5-2-5 1-10 4-13Z" />
+        <path d="M36 40c5 2 9 1 12-3" />
+        <path d="M20 46c3-2 7-2 10 0" />
+        <circle cx="28" cy="30" r="1.2" fill="currentColor" stroke="none" />
+        <path d="M26 8l4 2M38 8l-4 2" stroke="var(--ticket-red)" />
+        <path d="M20 26l3 2M44 26l-3 2" />
+        <path d="M50 17l1 3 3 1-3 1-1 3-1-3-3-1 3-1z" fill="var(--ticket-red)" stroke="none" />
+      </svg>
+    );
+  }
+
+  if (variant === 'lion') {
+    return (
+      <svg {...common}>
+        <circle cx="32" cy="34" r="11" />
+        <path d="M32 23v-9M22 27l-7-6M42 27l7-6M18 34h-8M46 34h8M23 44l-5 6M41 44l5 6" />
+        <path d="M24 22l2-4M40 22l-2-4" stroke="var(--ticket-red)" />
+        <circle cx="28" cy="32" r="1.3" fill="currentColor" stroke="none" />
+        <circle cx="36" cy="32" r="1.3" fill="currentColor" stroke="none" />
+        <path d="M29 37h6M32 37v3M28 41c2 2 6 2 8 0" />
+        <path d="M19 20l-3-3M45 20l3-3" stroke="var(--ticket-red)" />
+      </svg>
+    );
+  }
+
+  return (
+    <svg {...common}>
+      <path d="M8 52 32 12 56 52Z" />
+      <path d="M8 52c8-6 40-6 48 0" />
+      <path d="M32 12v40" />
+      <path d="M20 52l7-24M44 52l-7-24" stroke="var(--ticket-red)" />
+      <path d="M32 12l-4-6M32 12l4-6" />
+      <path d="M8 52h48" stroke="var(--ticket-red)" />
+      <circle cx="32" cy="29" r="2" fill="var(--ticket-red)" stroke="none" />
+    </svg>
+  );
+}
+
+function TicketBody({ pavilion, index, enter }: { pavilion: Pavilion; index: number; enter: string }) {
+  return (
+    <>
+      <span className="ticket-main">
+        <span className="ticket-art" aria-hidden="true">
+          <CircusArt variant={TICKET_ART[index]} />
+        </span>
+        <span className="ticket-copy">
+          <span className="ticket-admit">Admit One</span>
+          <span className="ticket-title">{pavilion.label}</span>
+          <span className="ticket-sub">{pavilion.kicker}</span>
+          <span className="ticket-enter">{enter}</span>
+        </span>
+      </span>
+      <span className="ticket-stub" aria-hidden="true">
+        <span className="ticket-ball" aria-hidden="true" />
+        <span className="ticket-no">Nº 0{index + 1}</span>
+        <span className="ticket-barcode-panel">
+          <span className="ticket-barcode" />
+          <span className="ticket-barcode-no">0{index + 1} 4482</span>
+        </span>
+      </span>
+      <span className="ticket-perf" aria-hidden="true" />
+    </>
+  );
+}
+
 export function PavilionSlider({ currentPath, navigate }: { currentPath: string; navigate: (to: string) => void }) {
   const total = PAVILIONS.length;
-  const [mode, setMode] = useState<Mode>('idle');
+  const quotes = useQuotes();
+  const [quote, setQuote] = useState(() => pickOpeningQuote(quotes));
+  const quoteSignature = quotes.join('\u0000');
+  const quoteSignatureRef = useRef(quoteSignature);
+  const [mode, setMode] = useState<'idle' | 'slider'>('idle');
   const [front, setFront] = useState(0);
   const [paused, setPaused] = useState(false);
   const [scattering, setScattering] = useState(false);
@@ -51,15 +166,20 @@ export function PavilionSlider({ currentPath, navigate }: { currentPath: string;
   const scatteringRef = useRef(false);
 
   const trackRef = useRef<HTMLDivElement>(null);
+  const groupRef = useRef(0);
   const dragRef = useRef(false);
-  const startXRef = useRef(0);
-  const startScrollRef = useRef(0);
+  const lastXRef = useRef(0);
   const movedRef = useRef(0);
   const velocityRef = useRef(0);
   const idlePointer = useRef({ down: false, x: 0, y: 0, moved: false });
 
-  const [progress, setProgress] = useState(0);
-  const [edges, setEdges] = useState({ prev: false, next: true });
+  /* if the editable list changes, pick a fresh line for this visit */
+  useEffect(() => {
+    if (quoteSignature === quoteSignatureRef.current) return;
+    quoteSignatureRef.current = quoteSignature;
+    sessionQuote = null;
+    setQuote(pickOpeningQuote(quotes));
+  }, [quoteSignature, quotes]);
 
   /* ---- idle: advance by itself ---------------------------------------- */
   useEffect(() => {
@@ -70,7 +190,7 @@ export function PavilionSlider({ currentPath, navigate }: { currentPath: string;
 
   useEffect(() => () => { if (scatterTimer.current) window.clearTimeout(scatterTimer.current); }, []);
 
-  /* ---- the scatter that becomes the row -------------------------------- */
+  /* ---- the scatter that becomes the strip ------------------------------ */
   const spread = useCallback((index: number) => {
     if (scatteringRef.current) return;
     scatteringRef.current = true;
@@ -93,55 +213,58 @@ export function PavilionSlider({ currentPath, navigate }: { currentPath: string;
     setPaused(false);
   };
 
-  /* ---- slider position + controls -------------------------------------- */
-  const update = useCallback(() => {
+  /* ---- the endless strip ------------------------------------------------ */
+  const normalize = useCallback(() => {
     const el = trackRef.current;
-    if (!el) return;
-    const max = el.scrollWidth - el.clientWidth;
-    setProgress(max > 0 ? el.scrollLeft / max : 0);
-    setEdges({ prev: el.scrollLeft > 4, next: el.scrollLeft < max - 4 });
+    const group = groupRef.current;
+    if (!el || !group) return;
+    if (el.scrollLeft < group * 0.5) el.scrollLeft += group;
+    else if (el.scrollLeft > group * 1.5) el.scrollLeft -= group;
   }, []);
 
   useEffect(() => {
     if (mode !== 'slider') return;
     const el = trackRef.current;
     if (!el) return;
-    update();
-    el.addEventListener('scroll', update, { passive: true });
-    window.addEventListener('resize', update);
-    return () => {
-      el.removeEventListener('scroll', update);
-      window.removeEventListener('resize', update);
+
+    const measure = () => {
+      const cards = el.querySelectorAll<HTMLElement>('.sq-card');
+      if (cards.length < total * 2) return;
+      groupRef.current = cards[total].getBoundingClientRect().left - cards[0].getBoundingClientRect().left;
     };
-  }, [mode, update]);
 
-  /* centre the square that was at the front of the deck */
-  useEffect(() => {
-    if (mode !== 'slider') return;
-    const id = requestAnimationFrame(() => {
-      const el = trackRef.current;
-      if (!el) return;
-      const card = el.querySelectorAll<HTMLElement>('.sq-card')[sliderStart];
-      if (!card) return;
-      const rect = card.getBoundingClientRect();
+    const frame = requestAnimationFrame(() => {
+      measure();
+      const cards = el.querySelectorAll<HTMLElement>('.sq-card');
+      const target = cards[total + sliderStart];
+      if (!target) return;
       const trackRect = el.getBoundingClientRect();
-      el.scrollLeft += rect.left - trackRect.left - (el.clientWidth - rect.width) / 2;
-      update();
+      const targetRect = target.getBoundingClientRect();
+      el.scrollLeft = targetRect.left - trackRect.left - (el.clientWidth - targetRect.width) / 2;
+      normalize();
     });
-    return () => cancelAnimationFrame(id);
-  }, [mode, sliderStart, update]);
 
-  /* the wheel moves the row sideways while it still has somewhere to go,
-     then hands scrolling back to the page */
+    const onResize = () => {
+      measure();
+      normalize();
+    };
+
+    el.addEventListener('scroll', normalize, { passive: true });
+    window.addEventListener('resize', onResize);
+    return () => {
+      cancelAnimationFrame(frame);
+      el.removeEventListener('scroll', normalize);
+      window.removeEventListener('resize', onResize);
+    };
+  }, [mode, sliderStart, total, normalize]);
+
+  /* the wheel moves the strip; it loops because normalize recentres it */
   useEffect(() => {
     if (mode !== 'slider') return;
     const el = trackRef.current;
     if (!el) return;
     const onWheel = (event: WheelEvent) => {
       if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
-      const max = el.scrollWidth - el.clientWidth;
-      const canGo = event.deltaY > 0 ? el.scrollLeft < max - 1 : el.scrollLeft > 1;
-      if (!canGo) return;
       event.preventDefault();
       el.scrollLeft += event.deltaY;
     };
@@ -149,22 +272,22 @@ export function PavilionSlider({ currentPath, navigate }: { currentPath: string;
     return () => el.removeEventListener('wheel', onWheel);
   }, [mode]);
 
-  /* mouse drag — touch uses the browser's own horizontal scrolling */
+  /* relative mouse drag, so a loop jump never fights the gesture */
   useEffect(() => {
     const onMove = (event: PointerEvent) => {
       if (!dragRef.current) return;
-      const dx = event.clientX - startXRef.current;
-      if (Math.abs(dx) > 4) movedRef.current = Math.max(movedRef.current, Math.abs(dx));
+      const dx = event.clientX - lastXRef.current;
+      lastXRef.current = event.clientX;
+      movedRef.current += Math.abs(dx);
       const el = trackRef.current;
-      if (el) el.scrollLeft = startScrollRef.current - dx;
-      velocityRef.current = event.clientX - startXRef.current;
+      if (el) el.scrollLeft -= dx;
+      velocityRef.current = dx;
     };
     const onUp = () => {
       if (!dragRef.current) return;
       dragRef.current = false;
       const el = trackRef.current;
       el?.classList.remove('is-dragging');
-      // keep the row gliding after a quick flick
       if (el && Math.abs(velocityRef.current) > 2) {
         el.scrollBy({ left: -velocityRef.current * 0.35, behavior: 'smooth' });
       }
@@ -184,7 +307,7 @@ export function PavilionSlider({ currentPath, navigate }: { currentPath: string;
     const el = trackRef.current;
     if (!el) return;
     const card = el.querySelector<HTMLElement>('.sq-card');
-    const distance = card ? card.offsetWidth + 24 : 340;
+    const distance = card ? card.offsetWidth + 26 : 430;
     el.scrollBy({ left: direction * distance, behavior: 'smooth' });
   };
 
@@ -207,13 +330,13 @@ export function PavilionSlider({ currentPath, navigate }: { currentPath: string;
     if (relative > total / 2) relative -= total;
     const depth = Math.abs(relative);
     return {
-      '--x': relative * 62,
-      '--sc': Math.max(0.62, 1 - depth * 0.16),
-      '--rot': `${relative * 4}deg`,
-      '--op': Math.max(0.32, 1 - depth * 0.24),
+      '--x': relative * 54,
+      '--sc': Math.max(0.64, 1 - depth * 0.15),
+      '--rot': `${relative * 3}deg`,
+      '--op': Math.max(0.32, 1 - depth * 0.22),
       '--z': 10 - depth,
-      '--sx': (index % 2 ? 1 : -1) * (130 + index * 34),
-      '--sy': ((index % 3) - 1) * 96,
+      '--sx': (index % 2 ? 1 : -1) * (150 + index * 34),
+      '--sy': ((index % 3) - 1) * 90,
       '--sr': `${(index % 2 ? 1 : -1) * (8 + index * 3)}deg`,
     } as React.CSSProperties;
   };
@@ -230,7 +353,7 @@ export function PavilionSlider({ currentPath, navigate }: { currentPath: string;
           <div
             className={`idle-deck ${scattering ? 'is-scattering' : ''}`}
             role="group"
-            aria-label="Idling square menu — it advances on its own"
+            aria-label="Idling ticket deck — it advances on its own"
             onPointerEnter={() => setPaused(true)}
             onPointerLeave={() => {
               setPaused(false);
@@ -260,31 +383,18 @@ export function PavilionSlider({ currentPath, navigate }: { currentPath: string;
                 <button
                   key={pavilion.to}
                   type="button"
-                  className={`sq-card idle-card ${isFront ? 'is-front' : ''} ${current ? 'is-current' : ''}`}
+                  className={`sq-card ticket-card idle-card ${isFront ? 'is-front' : ''} ${current ? 'is-current' : ''}`}
                   style={idleCardStyle(index)}
                   onClick={() => clickIdle(index)}
-                  aria-label={isFront ? `Spread the squares — ${pavilion.label}` : `Bring ${pavilion.label} to the front`}
+                  aria-label={isFront ? `Spread the tickets — ${pavilion.label}` : `Bring ${pavilion.label} to the front`}
                 >
-                  <Photo
-                    name={SQUARE_SLOTS[index].slot}
-                    fallback={SQUARE_SLOTS[index].fallback}
-                    icon="camera"
-                    label={`${pavilion.label} square photo`}
-                    className="sq-photo"
-                    eager
-                  />
-                  <span className="sq-shade" aria-hidden="true" />
-                  <span className="sq-sheen" aria-hidden="true" />
-                  <span className="sq-icon" aria-hidden="true">{pavilion.icon}</span>
-                  <span className="sq-kicker">{pavilion.kicker}</span>
-                  <span className="sq-title">{pavilion.label}</span>
-                  <span className="sq-enter">{isFront ? 'click to spread ✦' : 'bring forward'}</span>
+                  <TicketBody pavilion={pavilion} index={index} enter={isFront ? 'click to spread ✦' : 'bring forward'} />
                 </button>
               );
             })}
           </div>
           <div className="idle-foot">
-            <div className="idle-dots" role="tablist" aria-label="Choose a square">
+            <div className="idle-dots" role="tablist" aria-label="Choose a ticket">
               {PAVILIONS.map((pavilion, index) => (
                 <button
                   key={pavilion.to}
@@ -297,8 +407,8 @@ export function PavilionSlider({ currentPath, navigate }: { currentPath: string;
                 />
               ))}
             </div>
-            <p className="idle-hint">click the front square to scatter · drag to slide</p>
-            <p className="idle-quote">“{OPENING_QUOTE}”</p>
+            <p className="idle-hint">click the front ticket to scatter · drag to slide</p>
+            {quote && <p className="idle-quote" key={quote}>“{quote}”</p>}
           </div>
         </>
       ) : (
@@ -311,51 +421,34 @@ export function PavilionSlider({ currentPath, navigate }: { currentPath: string;
               velocityRef.current = 0;
               if (event.pointerType !== 'mouse' || event.button !== 0) return;
               dragRef.current = true;
-              startXRef.current = event.clientX;
-              startScrollRef.current = event.currentTarget.scrollLeft;
+              lastXRef.current = event.clientX;
               event.currentTarget.classList.add('is-dragging');
             }}
           >
-            {PAVILIONS.map((pavilion, index) => {
+            {LOOP_TICKETS.map(({ pavilion, index, copy }) => {
               const current = isCurrentPath(pavilion.to, currentPath);
               return (
                 <button
-                  key={pavilion.to}
+                  key={`${copy}-${pavilion.to}`}
                   type="button"
-                  className={`sq-card ${current ? 'is-current' : ''}`}
-                  style={{ '--i': index, '--arr': `${index % 2 ? 3 : -3}deg` } as React.CSSProperties}
+                  className={`sq-card ticket-card ${current ? 'is-current' : ''}`}
+                  style={{ '--i': copy * total + index, '--arr': `${index % 2 ? 2.5 : -2.5}deg` } as React.CSSProperties}
                   onClick={() => open(pavilion.to)}
                   aria-current={current ? 'page' : undefined}
                   aria-label={current ? `${pavilion.label} — you are here` : `Open ${pavilion.label}`}
                 >
-                  <Photo
-                    name={SQUARE_SLOTS[index].slot}
-                    fallback={SQUARE_SLOTS[index].fallback}
-                    icon="camera"
-                    label={`${pavilion.label} square photo`}
-                    className="sq-photo"
-                    eager
-                  />
-                  <span className="sq-shade" aria-hidden="true" />
-                  <span className="sq-sheen" aria-hidden="true" />
-                  <span className="sq-icon" aria-hidden="true">{pavilion.icon}</span>
-                  <span className="sq-kicker">{pavilion.kicker}</span>
-                  <span className="sq-title">{pavilion.label}</span>
-                  <span className="sq-enter">{current ? 'you are here ✦' : 'open this page →'}</span>
+                  <TicketBody pavilion={pavilion} index={index} enter={current ? 'you are here ✦' : 'open this page →'} />
                 </button>
               );
             })}
           </div>
 
           <div className="sq-foot">
-            <button type="button" className="sq-arrow" onClick={() => stepBy(-1)} disabled={!edges.prev} aria-label="Previous squares">←</button>
-            <span className="sq-progress" aria-hidden="true">
-              <span style={{ width: `${Math.max(6, Math.round(progress * 100))}%` }} />
-            </span>
-            <button type="button" className="sq-arrow" onClick={() => stepBy(1)} disabled={!edges.next} aria-label="Next squares">→</button>
+            <button type="button" className="sq-arrow" onClick={() => stepBy(-1)} aria-label="Previous tickets">←</button>
+            <button type="button" className="sq-arrow" onClick={() => stepBy(1)} aria-label="Next tickets">→</button>
             <button type="button" className="sq-arrow sq-idle-btn" onClick={toIdle} title="Return to the idling deck" aria-label="Return to the idling deck">↻</button>
           </div>
-          <p className="idle-hint">drag · scroll · arrow keys — click a square to open</p>
+          <p className="idle-hint">drag either way — click a ticket to open</p>
         </>
       )}
     </section>
