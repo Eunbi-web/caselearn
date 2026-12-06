@@ -339,11 +339,11 @@ export function CarnivalCarousel({ items, onSelect, variant = 'inline', ariaLabe
   );
 }
 
-/** Full-screen midway menu, opened from the top bar on every page.
-    The "Square photos" tab is the homepage-square image editor. */
+/** Settings overlay, opened from the gear in the top bar.
+    Edits the homepage-square photos; the Pavilions tab keeps the page carousel. */
 export function CarnivalMenu({ currentPath, navigate, onClose }: { currentPath: string; navigate: (to: string) => void; onClose: () => void }) {
   const closeRef = useRef<HTMLButtonElement>(null);
-  const [tab, setTab] = useState<'nav' | 'photos'>('nav');
+  const [tab, setTab] = useState<'nav' | 'photos'>('photos');
   const items: CarouselItem[] = PAVILIONS.map((pavilion) => ({
     id: pavilion.to,
     label: pavilion.label,
@@ -366,21 +366,12 @@ export function CarnivalMenu({ currentPath, navigate, onClose }: { currentPath: 
   }, [onClose]);
 
   return createPortal(
-    <div className="carnival-overlay" role="dialog" aria-modal="true" aria-label="Carnival navigation and square photo editor">
+    <div className="carnival-overlay" role="dialog" aria-modal="true" aria-label="Settings — square photos and carnival navigation">
       <div className="carnival-overlay-inner">
         <button type="button" className="carnival-overlay-close" ref={closeRef} onClick={onClose}>✕ close</button>
-        <h2 className="carnival-overlay-title">The Midway</h2>
+        <h2 className="carnival-overlay-title">{tab === 'photos' ? 'Square photos' : 'The Midway'}</h2>
 
-        <div className="carnival-tabs" role="tablist" aria-label="Carnival menu view">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === 'nav'}
-            className={`carnival-tab ${tab === 'nav' ? 'is-on' : ''}`}
-            onClick={() => setTab('nav')}
-          >
-            Pavilions
-          </button>
+        <div className="carnival-tabs" role="tablist" aria-label="Settings view">
           <button
             type="button"
             role="tab"
@@ -389,6 +380,15 @@ export function CarnivalMenu({ currentPath, navigate, onClose }: { currentPath: 
             onClick={() => setTab('photos')}
           >
             ✎ Square photos
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === 'nav'}
+            className={`carnival-tab ${tab === 'nav' ? 'is-on' : ''}`}
+            onClick={() => setTab('nav')}
+          >
+            Pavilions
           </button>
         </div>
 

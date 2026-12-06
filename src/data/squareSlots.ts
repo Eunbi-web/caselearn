@@ -1,7 +1,7 @@
 // Homepage square photos.
 //
 // Each of the five square tiles has its own photo slot, so the images can be
-// changed independently from the CARNIVAL MENU → "Square photos" editor.
+// changed independently from the settings gear → "Square photos" editor.
 // Until a slot is replaced, a local aesthetic photo is used as the fallback
 // (the same upload storage as every other photo on the site: Supabase when
 // configured, IndexedDB otherwise).

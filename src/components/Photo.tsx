@@ -103,6 +103,7 @@ export function Photo({ name, icon = 'camera', label, className = '', eager = fa
       src={displaySrc}
       alt={label}
       loading={eager ? 'eager' : 'lazy'}
+      draggable={false}
       onError={() => { if (typeof custom !== 'string') setAttempt((current) => current + 1); }}
     />
   ) : (

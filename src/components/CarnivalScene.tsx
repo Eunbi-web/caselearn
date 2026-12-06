@@ -1,12 +1,9 @@
-// The midnight fairground that sits behind every page: aurora light, a
-// stardust/firefly canvas, a string of hanging carnival bulbs and two
-// parallax silhouette layers (distant ferris wheel + tent peaks). It is
-// fixed, pointer-transparent and painted under the site content, so the
-// paper/scrap layers and the wandering eyes still own the foreground.
+// The haunted fairground that sits behind every page: cold fog, a drifting
+// mote canvas and two parallax silhouette layers (a dead ferris wheel and
+// tent peaks). It is fixed, pointer-transparent and painted under the site
+// content, so the wandering eyes still own the foreground.
 
 import { useEffect, useRef } from 'react';
-
-const BULB_COLORS = ['#ffeaa7', '#ff8fab', '#70d6ff', '#c77dff'];
 
 type Mote = {
   x: number;
@@ -25,7 +22,7 @@ type Mote = {
   cy: number;
 };
 
-const STARDust_COLORS = ['255, 234, 167', '255, 143, 171', '112, 214, 255', '199, 125, 255'];
+const STARDust_COLORS = ['198, 226, 222', '146, 190, 184', '116, 158, 154', '88, 126, 122'];
 
 export function CarnivalScene() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -182,8 +179,8 @@ export function CarnivalScene() {
         <div className="carnival-skyline skyline-far" ref={farRef}>
           <svg viewBox="0 0 1440 320" preserveAspectRatio="none">
             <g className="ferris" transform="translate(1140 146)">
-              <circle r="96" fill="none" stroke="rgba(255, 234, 167, 0.18)" strokeWidth="1.5" />
-              <circle r="70" fill="none" stroke="rgba(199, 125, 255, 0.16)" strokeWidth="1" strokeDasharray="4 7" />
+              <circle r="96" fill="none" stroke="rgba(168, 205, 232, 0.18)" strokeWidth="1.5" />
+              <circle r="70" fill="none" stroke="rgba(57, 92, 124, 0.16)" strokeWidth="1" strokeDasharray="4 7" />
               <g className="ferris-spin">
                 {Array.from({ length: 12 }, (_, i) => {
                   const angle = (i * Math.PI * 2) / 12;
@@ -191,46 +188,46 @@ export function CarnivalScene() {
                   const y = Math.sin(angle) * 96;
                   return (
                     <g key={i}>
-                      <line x1="0" y1="0" x2={x} y2={y} stroke="rgba(255, 234, 167, 0.13)" strokeWidth="1" />
-                      <circle cx={x} cy={y} r="5" fill="rgba(255, 234, 167, 0.32)" />
-                      <circle cx={x} cy={y} r="1.8" fill="rgba(255, 143, 171, 0.75)" />
+                      <line x1="0" y1="0" x2={x} y2={y} stroke="rgba(168, 205, 232, 0.13)" strokeWidth="1" />
+                      <circle cx={x} cy={y} r="5" fill="rgba(168, 205, 232, 0.32)" />
+                      <circle cx={x} cy={y} r="1.8" fill="rgba(104, 150, 184, 0.75)" />
                     </g>
                   );
                 })}
               </g>
-              <circle r="7" fill="rgba(255, 234, 167, 0.3)" />
+              <circle r="7" fill="rgba(168, 205, 232, 0.3)" />
             </g>
-            <path fill="rgba(28, 14, 56, 0.72)" d="M0 320 L0 250 L120 170 L240 250 L240 320 Z" />
-            <path fill="rgba(28, 14, 56, 0.6)" d="M300 320 L330 190 L460 120 L590 190 L620 320 Z" />
-            <path fill="rgba(28, 14, 56, 0.55)" d="M760 320 L820 165 L950 165 L1010 320 Z" />
-            <path fill="rgba(28, 14, 56, 0.5)" d="M1240 320 L1300 200 L1440 200 L1440 320 Z" />
-            <g stroke="rgba(255, 234, 167, 0.28)" strokeWidth="1.5" fill="none" strokeLinecap="round">
+            <path fill="rgba(5, 12, 22, 0.72)" d="M0 320 L0 250 L120 170 L240 250 L240 320 Z" />
+            <path fill="rgba(5, 12, 22, 0.6)" d="M300 320 L330 190 L460 120 L590 190 L620 320 Z" />
+            <path fill="rgba(5, 12, 22, 0.55)" d="M760 320 L820 165 L950 165 L1010 320 Z" />
+            <path fill="rgba(5, 12, 22, 0.5)" d="M1240 320 L1300 200 L1440 200 L1440 320 Z" />
+            <g stroke="rgba(168, 205, 232, 0.28)" strokeWidth="1.5" fill="none" strokeLinecap="round">
               <path d="M0 76 Q 240 128 480 76 T 960 76 T 1440 76" />
             </g>
             {Array.from({ length: 15 }, (_, i) => {
               const x = 40 + i * 96;
               const y = 88 + Math.sin((i / 14) * Math.PI * 2) * 20;
-              return <circle key={i} cx={x} cy={y} r="2.6" fill="rgba(255, 234, 167, 0.55)" />;
+              return <circle key={i} cx={x} cy={y} r="2.6" fill="rgba(168, 205, 232, 0.55)" />;
             })}
-            <circle cx="330" cy="190" r="4" fill="rgba(255, 143, 171, 0.7)" />
-            <circle cx="460" cy="120" r="4" fill="rgba(255, 234, 167, 0.7)" />
-            <circle cx="590" cy="190" r="4" fill="rgba(112, 214, 255, 0.7)" />
-            <circle cx="820" cy="165" r="4" fill="rgba(199, 125, 255, 0.7)" />
-            <circle cx="950" cy="165" r="4" fill="rgba(255, 234, 167, 0.7)" />
+            <circle cx="330" cy="190" r="4" fill="rgba(104, 150, 184, 0.7)" />
+            <circle cx="460" cy="120" r="4" fill="rgba(168, 205, 232, 0.7)" />
+            <circle cx="590" cy="190" r="4" fill="rgba(150, 200, 228, 0.7)" />
+            <circle cx="820" cy="165" r="4" fill="rgba(57, 92, 124, 0.7)" />
+            <circle cx="950" cy="165" r="4" fill="rgba(168, 205, 232, 0.7)" />
           </svg>
         </div>
         <div className="carnival-skyline skyline-near" ref={nearRef}>
           <svg viewBox="0 0 1440 320" preserveAspectRatio="none">
-            <path fill="rgba(8, 3, 18, 0.94)" d="M0 320 L0 286 L150 176 L300 286 L300 320 Z" />
-            <path fill="rgba(8, 3, 18, 0.9)" d="M340 320 L500 150 L660 320 Z" />
-            <path fill="rgba(8, 3, 18, 0.94)" d="M700 320 L700 264 L860 132 L1020 264 L1020 320 Z" />
-            <path fill="rgba(8, 3, 18, 0.9)" d="M1100 320 L1250 168 L1400 320 Z" />
-            <path fill="rgba(8, 3, 18, 0.98)" d="M0 320 L1440 320 L1440 300 C 1180 272 900 318 640 300 C 400 284 200 312 0 300 Z" />
+            <path fill="rgba(1, 4, 8, 0.94)" d="M0 320 L0 286 L150 176 L300 286 L300 320 Z" />
+            <path fill="rgba(1, 4, 8, 0.9)" d="M340 320 L500 150 L660 320 Z" />
+            <path fill="rgba(1, 4, 8, 0.94)" d="M700 320 L700 264 L860 132 L1020 264 L1020 320 Z" />
+            <path fill="rgba(1, 4, 8, 0.9)" d="M1100 320 L1250 168 L1400 320 Z" />
+            <path fill="rgba(1, 4, 8, 0.98)" d="M0 320 L1440 320 L1440 300 C 1180 272 900 318 640 300 C 400 284 200 312 0 300 Z" />
             {/* tent pennants, a last little sparkle along the rooftops */}
-            <g stroke="rgba(255, 234, 167, 0.3)" strokeWidth="1.4" fill="none">
+            <g stroke="rgba(168, 205, 232, 0.3)" strokeWidth="1.4" fill="none">
               <path d="M150 176 L122 188 M150 176 L178 188 M500 150 L468 166 M500 150 L532 166 M860 132 L828 150 M860 132 L892 150" />
             </g>
-            <g fill="rgba(255, 143, 171, 0.55)">
+            <g fill="rgba(104, 150, 184, 0.55)">
               <circle cx="122" cy="190" r="2.2" />
               <circle cx="178" cy="190" r="2.2" />
               <circle cx="468" cy="168" r="2.2" />
@@ -242,22 +239,7 @@ export function CarnivalScene() {
         </div>
       </div>
 
-      {/* hanging bulbs across the very top of the viewport */}
-      <div className="garland">
-        <span className="garland-wire" />
-        {Array.from({ length: 22 }, (_, index) => (
-          <span
-            key={index}
-            className="garland-bulb"
-            style={{
-              left: `${((index + 0.5) / 22) * 100}%`,
-              animationDelay: `${-(index % 7) * 0.32}s`,
-              ['--bulb' as string]: BULB_COLORS[index % BULB_COLORS.length],
-            } as React.CSSProperties}
-          />
-        ))}
-      </div>
-
+      <div className="carnival-grain" />
       <div className="carnival-vignette" />
     </div>
   );

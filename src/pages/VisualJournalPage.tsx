@@ -1,15 +1,12 @@
-// VISUAL JOURNAL — the collage wall re-scattered: clean lavender glow-paper
-// sheets carrying the notes, taped photos pinned over the corners and
-// scribbled note piles slipping in from the desk's edges. Journal posts live
-// as scraps; edit / upload / add / remove all still work.
+// VISUAL JOURNAL — cold dark-paper sheets carrying the notes, with taped
+// photos pinned over the corners. Journal posts live as scraps; edit /
+// upload / add / remove all still work.
 
 import { useState } from 'react';
 import { Photo } from '../components/Photo';
 import { ScatteredEyes } from '../components/ScatteredEyes';
 import { useJournal, addPost, savePostEdit, deletePost } from '../state/journal';
 import type { JournalPost } from '../data/extras';
-
-const BASE = import.meta.env.BASE_URL;
 
 /** how each scrap leans as it goes down the pile */
 const TILTS = [-3.4, 2.8, -2, 3.6];
@@ -34,8 +31,8 @@ function PostCard({ post, index }: { post: JournalPost; index: number }) {
       <figcaption className="vj-post-copy">
         {edit ? (
           <span className="vj-post-fields">
-            <input value={title} onChange={(event) => setTitle(event.target.value)} style={{ border: '1px dashed var(--line)', padding: '6px 8px', font: '700 13px var(--font-mono)', background: '#fdfcf7' }} />
-            <textarea value={body} onChange={(event) => setBody(event.target.value)} rows={4} style={{ border: '1px dashed var(--line)', padding: '6px 8px', font: '12px var(--font-mono)', resize: 'vertical', background: '#fdfcf7' }} />
+            <input value={title} onChange={(event) => setTitle(event.target.value)} style={{ border: '1px dashed var(--line)', padding: '6px 8px', font: '700 13px var(--font-mono)', background: 'rgba(5, 12, 22, 0.9)', color: 'var(--ink)' }} />
+            <textarea value={body} onChange={(event) => setBody(event.target.value)} rows={4} style={{ border: '1px dashed var(--line)', padding: '6px 8px', font: '12px var(--font-mono)', resize: 'vertical', background: 'rgba(5, 12, 22, 0.9)', color: 'var(--ink)' }} />
             <span className="vj-post-tools">
               <button type="button" className="photo-edit-btn" onClick={() => { savePostEdit(post.id, { title, body }); setEdit(false); }}>save ✓</button>
               <button type="button" className="photo-edit-btn" onClick={() => { setTitle(post.title); setBody(post.body); setEdit(false); }}>cancel</button>
@@ -67,31 +64,8 @@ export function VisualJournalPage() {
   const posts = useJournal();
   const [first, ...rest] = posts;
 
-  // loose scribbled note piles slipping in from the desk edges, staggered
-  // down the page
-  const SIDE_SCRAPS = [
-    { side: 'l' as const, top: '2%', width: '12%', rot: 24, pile: 1 as const },
-    { side: 'r' as const, top: '9%', width: '14%', rot: -31, pile: 2 as const, flip: true },
-    { side: 'l' as const, top: '34%', width: '15%', rot: -58, pile: 3 as const },
-    { side: 'r' as const, top: '46%', width: '12%', rot: 12, pile: 4 as const, flip: true },
-    { side: 'l' as const, top: '72%', width: '12%', rot: 47, pile: 2 as const },
-    { side: 'r' as const, top: '84%', width: '14%', rot: -68, pile: 3 as const, flip: true },
-  ];
-
   return (
     <div className="vj-page" aria-label="visual journal collage">
-      {SIDE_SCRAPS.map((scrap, index) => (
-        <img
-          key={index}
-          className={`vj-side vj-side-${scrap.side}`}
-          src={`${BASE}photos/note-pile-${scrap.pile}.png`}
-          alt=""
-          loading="lazy"
-          draggable={false}
-          style={{ top: scrap.top, width: scrap.width, transform: `rotate(${scrap.rot}deg)${scrap.flip ? ' scaleX(-1)' : ''}` }}
-        />
-      ))}
-
       <div className="vj-flow">
         {/* the title scrap */}
         <div className="vj-head">

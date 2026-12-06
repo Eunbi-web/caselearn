@@ -1,12 +1,10 @@
-// HOME — an idling deck of square carnival tiles. It advances on its own:
-// the front square slides back and the next one comes forward. Click the
-// front square (or drag the deck) and the tiles scatter outward, reforming
-// as the free-sliding row you can drag, scroll and browse. Paper scraps from
-// the course journals drift low across the wall behind it.
+// HOME — an idling deck of photo squares. It advances on its own: the front
+// square slides back and the next one comes forward. Click the front square
+// (or drag the deck) and the tiles scatter outward, reforming as the
+// free-sliding row you can drag, scroll and browse.
 
 import { PavilionSlider } from '../components/PavilionSlider';
 import { ScatteredEyes } from '../components/ScatteredEyes';
-import { ScatteredNotes } from '../components/ScatteredNotes';
 
 const BASE = import.meta.env.BASE_URL;
 
@@ -26,18 +24,6 @@ export function HomePage({ navigate }: { navigate: (to: string) => void }) {
           draggable={false}
         />
       </div>
-
-      {/* low-opacity paper scraps, the same note piles the course journals use */}
-      <ScatteredNotes
-        spots={[
-          { top: '9%', left: '8%', pile: 2, size: 'clamp(90px, 10vw, 155px)', rotate: -24, eager: true },
-          { top: '15%', right: '9%', pile: 3, size: 'clamp(108px, 11vw, 172px)', rotate: 18, flip: true },
-          { top: '42%', left: '13%', pile: 4, size: 'clamp(70px, 7.5vw, 118px)', rotate: 64 },
-          { top: '55%', right: '12%', pile: 1, size: 'clamp(92px, 9.5vw, 142px)', rotate: -12, flip: true },
-          { top: '76%', left: '24%', pile: 3, size: 'clamp(112px, 12vw, 188px)', rotate: 34, eager: true },
-          { top: '87%', right: '28%', pile: 2, size: 'clamp(80px, 8vw, 124px)', rotate: -52, flip: true },
-        ]}
-      />
 
       {/* the wandering eyes — the fairground keeps its watchers */}
       <ScatteredEyes

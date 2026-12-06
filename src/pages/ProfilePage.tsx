@@ -153,13 +153,6 @@ export function ProfilePage() {
               {' ~'}
             </span>
           </Scrap>
-
-          {/* loose note piles keeping the desk messy-but-neat */}
-          <img className="straw-scrap" src={`${BASE}photos/note-pile-3.png`} alt="" style={{ left: '56%', top: '73%', width: '17%', transform: 'rotate(38deg)', zIndex: 1 }} draggable={false} loading="lazy" />
-          <img className="straw-scrap" src={`${BASE}photos/note-pile-1.png`} alt="" style={{ left: '8%', top: '73.5%', width: '15%', transform: 'rotate(-40deg) scaleX(-1)', zIndex: 1 }} draggable={false} loading="lazy" />
-          <img className="straw-scrap" src={`${BASE}photos/note-pile-2.png`} alt="" style={{ left: '56%', top: '2.8%', width: '14%', transform: 'rotate(75deg)', zIndex: 1 }} draggable={false} loading="lazy" />
-          <img className="straw-scrap" src={`${BASE}photos/note-pile-4.png`} alt="" style={{ left: '32%', top: '85%', width: '15%', transform: 'rotate(140deg)', zIndex: 1 }} draggable={false} loading="lazy" />
-          <img className="straw-scrap" src={`${BASE}photos/note-pile-1.png`} alt="" style={{ left: '79.5%', top: '88.5%', width: '14%', transform: 'rotate(-15deg) scaleX(-1)', zIndex: 1 }} draggable={false} loading="lazy" />
         </div>
 
         {/* eyes loose on the profile board — only on measured-empty pockets:

@@ -13,6 +13,27 @@ import { PAVILIONS, isCurrentPath } from './CarnivalCarousel';
 import { Photo } from './Photo';
 import { SQUARE_SLOTS } from '../data/squareSlots';
 
+const QUOTES = [
+  'The carnival never closes. It only waits.',
+  'Every light here was borrowed from someone.',
+  'You came back. They always come back.',
+  'The ferris wheel turns even when no one is riding.',
+  'Don’t follow the music past the tents.',
+  'The last ticket is always printed with your name.',
+  'Something in the mirror tent knows your face.',
+  'The clowns stopped laughing hours ago.',
+  'Keep your eyes open. Both of them.',
+  'Midnight is only the beginning of the show.',
+  'The carousel remembers everyone who steps on.',
+  'Smile. The audience is closer than you think.',
+  'There is no exit sign. There never was.',
+  'The fog came in with the tickets.',
+];
+
+// chosen once per page load, so it is random on open/refresh but stays put
+// while you browse the site
+const OPENING_QUOTE = QUOTES[Math.floor(Math.random() * QUOTES.length)];
+
 type Mode = 'idle' | 'slider';
 
 const IDLE_DELAY = 3600;
@@ -202,6 +223,7 @@ export function PavilionSlider({ currentPath, navigate }: { currentPath: string;
       className={`home-slider home-slider-${mode}`}
       aria-label="Site sections"
       data-mode={mode}
+      onDragStart={(event) => event.preventDefault()}
     >
       {mode === 'idle' ? (
         <>
@@ -276,6 +298,7 @@ export function PavilionSlider({ currentPath, navigate }: { currentPath: string;
               ))}
             </div>
             <p className="idle-hint">click the front square to scatter · drag to slide</p>
+            <p className="idle-quote">“{OPENING_QUOTE}”</p>
           </div>
         </>
       ) : (
