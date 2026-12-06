@@ -22,7 +22,7 @@ type Mote = {
   cy: number;
 };
 
-const STARDust_COLORS = ['198, 226, 222', '146, 190, 184', '116, 158, 154', '88, 126, 122'];
+const STARDust_COLORS = ['198, 218, 250', '150, 176, 226', '120, 148, 205', '90, 116, 175'];
 
 export function CarnivalScene() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -172,6 +172,27 @@ export function CarnivalScene() {
       <div className="carnival-aurora carnival-aurora-purple" />
       <div className="carnival-aurora carnival-aurora-cyan" />
       <div className="carnival-glow" ref={glowRef} />
+      <div className="carnival-flicker" />
+
+      {/* the old fairground lights, still stuttering somewhere overhead */}
+      <div className="carnival-bulbs">
+        {Array.from({ length: 13 }, (_, i) => {
+          const left = 3 + (i / 12) * 94;
+          const drop = Math.sin((i / 12) * Math.PI) * 9;
+          return (
+            <span
+              key={i}
+              className="carnival-bulb"
+              style={{
+                left: `${left}%`,
+                top: `${7 + drop}px`,
+                animationDelay: `${(i % 6) * -0.9}s`,
+                opacity: i % 4 === 1 ? 0.35 : undefined,
+              }}
+            />
+          );
+        })}
+      </div>
       <canvas className="carnival-stars" ref={canvasRef} />
 
       {/* two parallax layers: a distant wheel + tents, then a nearer ridge */}
@@ -190,7 +211,14 @@ export function CarnivalScene() {
                     <g key={i}>
                       <line x1="0" y1="0" x2={x} y2={y} stroke="rgba(168, 205, 232, 0.13)" strokeWidth="1" />
                       <circle cx={x} cy={y} r="5" fill="rgba(168, 205, 232, 0.32)" />
-                      <circle cx={x} cy={y} r="1.8" fill="rgba(104, 150, 184, 0.75)" />
+                      <circle
+                        cx={x}
+                        cy={y}
+                        r="1.8"
+                        fill="rgba(120, 158, 214, 0.85)"
+                        className="skyline-bulb"
+                        style={{ animationDelay: `${(i % 6) * -0.7}s` }}
+                      />
                     </g>
                   );
                 })}
@@ -207,13 +235,23 @@ export function CarnivalScene() {
             {Array.from({ length: 15 }, (_, i) => {
               const x = 40 + i * 96;
               const y = 88 + Math.sin((i / 14) * Math.PI * 2) * 20;
-              return <circle key={i} cx={x} cy={y} r="2.6" fill="rgba(168, 205, 232, 0.55)" />;
+              return (
+                <circle
+                  key={i}
+                  cx={x}
+                  cy={y}
+                  r="2.6"
+                  fill="rgba(178, 208, 248, 0.72)"
+                  className="skyline-bulb"
+                  style={{ animationDelay: `${(i % 8) * -0.55}s` }}
+                />
+              );
             })}
-            <circle cx="330" cy="190" r="4" fill="rgba(104, 150, 184, 0.7)" />
-            <circle cx="460" cy="120" r="4" fill="rgba(168, 205, 232, 0.7)" />
-            <circle cx="590" cy="190" r="4" fill="rgba(150, 200, 228, 0.7)" />
-            <circle cx="820" cy="165" r="4" fill="rgba(57, 92, 124, 0.7)" />
-            <circle cx="950" cy="165" r="4" fill="rgba(168, 205, 232, 0.7)" />
+            <circle cx="330" cy="190" r="4" fill="rgba(120, 158, 214, 0.75)" className="skyline-bulb" style={{ animationDelay: '-1.9s' }} />
+            <circle cx="460" cy="120" r="4" fill="rgba(178, 208, 248, 0.78)" className="skyline-bulb" style={{ animationDelay: '-0.9s' }} />
+            <circle cx="590" cy="190" r="4" fill="rgba(150, 200, 228, 0.75)" className="skyline-bulb" style={{ animationDelay: '-3.4s' }} />
+            <circle cx="820" cy="165" r="4" fill="rgba(90, 116, 175, 0.72)" className="skyline-bulb" style={{ animationDelay: '-2.1s' }} />
+            <circle cx="950" cy="165" r="4" fill="rgba(178, 208, 248, 0.75)" className="skyline-bulb" style={{ animationDelay: '-1.3s' }} />
           </svg>
         </div>
         <div className="carnival-skyline skyline-near" ref={nearRef}>
@@ -227,13 +265,13 @@ export function CarnivalScene() {
             <g stroke="rgba(168, 205, 232, 0.3)" strokeWidth="1.4" fill="none">
               <path d="M150 176 L122 188 M150 176 L178 188 M500 150 L468 166 M500 150 L532 166 M860 132 L828 150 M860 132 L892 150" />
             </g>
-            <g fill="rgba(104, 150, 184, 0.55)">
-              <circle cx="122" cy="190" r="2.2" />
-              <circle cx="178" cy="190" r="2.2" />
-              <circle cx="468" cy="168" r="2.2" />
-              <circle cx="532" cy="168" r="2.2" />
-              <circle cx="828" cy="152" r="2.2" />
-              <circle cx="892" cy="152" r="2.2" />
+            <g fill="rgba(120, 158, 214, 0.72)">
+              <circle cx="122" cy="190" r="2.2" className="skyline-bulb" style={{ animationDelay: '-0.4s' }} />
+              <circle cx="178" cy="190" r="2.2" className="skyline-bulb" style={{ animationDelay: '-1.6s' }} />
+              <circle cx="468" cy="168" r="2.2" className="skyline-bulb" style={{ animationDelay: '-2.3s' }} />
+              <circle cx="532" cy="168" r="2.2" className="skyline-bulb" style={{ animationDelay: '-3.1s' }} />
+              <circle cx="828" cy="152" r="2.2" className="skyline-bulb" style={{ animationDelay: '-1.1s' }} />
+              <circle cx="892" cy="152" r="2.2" className="skyline-bulb" style={{ animationDelay: '-2.8s' }} />
             </g>
           </svg>
         </div>

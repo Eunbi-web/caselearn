@@ -1,64 +1,64 @@
 :root {
   color-scheme: dark;
 
-  /* ---- the haunted fairground: cold blues, wet slate, no warm light --- */
-  --wall:        #010405;
-  --midnight:    #030a0c;
-  --indigo:      #061416;
-  --indigo-2:    #081c20;
-  --indigo-3:    #0b2428;
+  /* ---- the haunted fairground: deep navy, cold indigo, no warm light --- */
+  --wall:        #01030b;
+  --midnight:    #02061a;
+  --indigo:      #050b22;
+  --indigo-2:    #071029;
+  --indigo-3:    #0a1738;
 
-  --aurora-pink:   #6f94ad;
-  --aurora-purple: #46647d;
-  --aurora-cyan:   #9cc4dd;
-  --star-gold:     #bdd7e9;
-  --gold:          #7f9fb8;
-  --gold-deep:     #3f5c74;
-  --gold-soft:     rgba(156, 196, 221, 0.25);
+  --aurora-pink:   #8ea6dd;
+  --aurora-purple: #5a6fb0;
+  --aurora-cyan:   #9fc4f2;
+  --star-gold:     #c3d8f6;
+  --gold:          #86a3cf;
+  --gold-deep:     #3f5580;
+  --gold-soft:     rgba(160, 190, 245, 0.25);
 
   /* ---- text ---------------------------------------------------------- */
-  --ink:        #d6e5f2;
-  --muted:      rgba(198, 219, 236, 0.62);
-  --faint:      rgba(198, 219, 236, 0.38);
+  --ink:        #d8e3fa;
+  --muted:      rgba(196, 214, 244, 0.62);
+  --faint:      rgba(196, 214, 244, 0.38);
 
   /* ---- glass + chips -------------------------------------------------- */
-  --card:        rgba(7, 15, 28, 0.9);
-  --card-glass:  rgba(6, 13, 25, 0.94);
-  --paper:       rgba(5, 11, 22, 0.94);
-  --paper-warm:  rgba(8, 18, 32, 0.94);
-  --paper-note:  rgba(7, 15, 28, 0.92);
-  --paper-glass: rgba(6, 13, 25, 0.94);
-  --yellow-note: #b9d4e8;
+  --card:        rgba(6, 12, 30, 0.9);
+  --card-glass:  rgba(5, 10, 26, 0.94);
+  --paper:       rgba(4, 8, 24, 0.94);
+  --paper-warm:  rgba(7, 14, 36, 0.94);
+  --paper-note:  rgba(6, 12, 30, 0.92);
+  --paper-glass: rgba(5, 10, 26, 0.94);
+  --yellow-note: #c3d8f6;
 
-  --stripe-a: rgba(14, 28, 46, 0.9);
-  --stripe-b: rgba(7, 16, 29, 0.9);
-  --torn-a:   rgba(10, 22, 38, 0.95);
-  --torn-b:   rgba(4, 9, 18, 0.96);
-  --scrap-a:  rgba(16, 32, 50, 0.9);
-  --scrap-b:  rgba(8, 18, 31, 0.85);
+  --stripe-a: rgba(13, 22, 52, 0.9);
+  --stripe-b: rgba(6, 11, 30, 0.9);
+  --torn-a:   rgba(9, 16, 44, 0.95);
+  --torn-b:   rgba(3, 6, 18, 0.96);
+  --scrap-a:  rgba(14, 24, 56, 0.9);
+  --scrap-b:  rgba(7, 13, 36, 0.85);
 
   /* ---- accents -------------------------------------------------------- */
-  --blue:      #6f9fc4;
-  --blue-deep: #3d6d92;
-  --yellow:    #b9d4e8;
-  --coral:     #7d9db6;
-  --scribble:  #8fb4cd;
+  --blue:      #6f9fe0;
+  --blue-deep: #3d5f9e;
+  --yellow:    #c3d8f6;
+  --coral:     #7d93c4;
+  --scribble:  #93b0d8;
 
   /* ---- lines ---------------------------------------------------------- */
-  --line:      rgba(156, 196, 221, 0.26);
-  --line-soft: rgba(215, 230, 243, 0.12);
+  --line:      rgba(160, 190, 245, 0.26);
+  --line-soft: rgba(215, 226, 250, 0.12);
   --shadow-offset: 4px 6px rgba(0, 0, 0, 0.6);
 
   /* text that sits directly on the wall (no glass under it) */
-  --on-wall:       #d6e5f2;
-  --on-wall-muted: rgba(198, 219, 236, 0.65);
-  --on-wall-line:  rgba(156, 196, 221, 0.24);
+  --on-wall:       #d8e3fa;
+  --on-wall-muted: rgba(196, 214, 244, 0.65);
+  --on-wall-line:  rgba(160, 190, 245, 0.24);
 
   /* ---- the dark note paper used by the profile + visual journal ------- */
-  --glow-paper-a: #0d1b2b;
-  --glow-paper-b: #07121f;
-  --glow-ink:     #d6e5f2;
-  --glow-ink-soft:#b3c9da;
+  --glow-paper-a: #0b1533;
+  --glow-paper-b: #060e22;
+  --glow-ink:     #d8e3fa;
+  --glow-ink-soft:#b3c4e4;
 
   /* ---- fonts ---------------------------------------------------------- */
   --font-body:    'Outfit', 'Helvetica Neue', Arial, sans-serif;
